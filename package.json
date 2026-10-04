@@ -1,7 +1,7 @@
 {
   "name": "build-ai-image-generator",
   "version": "1.0.0",
-  "description": "This tool uses the free Hugging Face API to generate AI images based on a prompt, selected model, number of images, and aspect ratio. It also includes a download option for saving the generated images and supports both light and dark mode.",
+  "description": "Authenticated image-generation interface with server-side Hugging Face inference and SQLite generation metadata; live provider access requires credentials.",
   "main": "server.js",
   "scripts": {
     "test": "node --test test/api.test.cjs",
