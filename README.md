@@ -2,7 +2,7 @@
 
 Turn a prompt into an image through an authenticated server-side provider route. Successful generations retain prompt, model, dimensions and timing metadata in the owner’s history.
 
-**Demo status:** Local full-stack app; screenshots/video use labeled provider fixtures. Live provider integration requires credentials.
+**Live demo:** [ai-image-generator-8mip.onrender.com](https://ai-image-generator-8mip.onrender.com) — free-tier hosting, so the first load after inactivity can take up to a minute, and demo data resets when the instance restarts. Live generation requires a Hugging Face token configured on the server.
 
 ![Main application interface](docs/screenshots/main.png)
 
@@ -21,6 +21,7 @@ HTML/CSS/JavaScript interface → Express 5 provider route wrapped by the Node.j
 - The backend allowlists models and dimensions and validates prompt length before inference.
 - Provider requests have a timeout; returned content must be an image and stay within a 20 MiB limit.
 - Only successful generations are recorded. Image bytes are displayed/downloaded but are not permanently stored in SQLite.
+- Each account has a daily generation quota (default 20, `GENERATION_DAILY_LIMIT`) enforced before the provider is called, so a public demo cannot drain the owner's token.
 
 Accounts use salted scrypt password hashes and expiring HttpOnly sessions. The shared account/API foundation is reused across these portfolio applications; the domain behavior above is specific to this project.
 
