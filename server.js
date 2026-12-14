@@ -5,6 +5,7 @@ require("dotenv").config({
   quiet: true,
 });
 const { createApp: secureApp, HttpError } = require("./server/http.cjs");
+const { quotaStatus } = require("./server/quota.cjs");
 const models = new Set([
   "stabilityai/stable-diffusion-xl-base-1.0",
   "stabilityai/stable-diffusion-3-medium-diffusers",
@@ -14,6 +15,7 @@ function createApp({
   fetchImpl = fetch,
   token = process.env.HF_TOKEN || process.env.api_KEY,
   rateLimit = true,
+  dailyLimit = Number(process.env.GENERATION_DAILY_LIMIT || 20),
 } = {}) {
   const provider = express();
   provider.use(express.json({ limit: "16kb" }));
@@ -33,6 +35,16 @@ function createApp({
         throw new HttpError(
           400,
           "Choose a supported model, a prompt of 1–1000 characters, and valid dimensions.",
+        );
+      const quota = quotaStatus(
+        ctx.rowsFor("generations", ctx.user.id),
+        new Date().toISOString().slice(0, 10),
+        dailyLimit,
+      );
+      if (quota.exceeded)
+        throw new HttpError(
+          429,
+          `Daily generation limit of ${dailyLimit} reached. Try again tomorrow.`,
         );
       if (!token)
         throw new HttpError(
@@ -142,8 +154,12 @@ function createApp({
     },
   });
 }
-if (require.main === module)
-  createApp().listen(Number(process.env.PORT || 3000), "127.0.0.1", () =>
-    console.log("Image generator: http://localhost:3000"),
+if (require.main === module) {
+  const port = Number(process.env.PORT || 3000);
+  // Loopback by default for local use; hosts such as Render set HOST=0.0.0.0.
+  const host = process.env.HOST || "127.0.0.1";
+  createApp().listen(port, host, () =>
+    console.log(`AI Image Generator listening on ${host}:${port}`),
   );
+}
 module.exports = { createApp };

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ai-image-generator
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: NODE_VERSION
+        value: "24"
+      # HF_TOKEN is set in the Render dashboard, never committed.
+      - key: HF_TOKEN
+        sync: false
